@@ -1,0 +1,96 @@
+# § Project Intent: NotAnAutoclicker
+
+Status: Active Development — v0.1.0 Uncapped Throughput Implemented, Desktop Benchmark Pending
+
+§ Author(s)/Initiator(s): protoncracker
+
+§ Version/Date: 0.1.0 / 2026-07-30
+
+* * *
+
+## 1. Core Intent / Purpose
+
+* The Problem/Opportunity/Need:
+  * Current autoclickers are either unsafe, closed-source, slow, paywalled, adwalled, or multiple of these. This is absurd.
+  * Foreground desktop automation is easy to make unpredictable or unsafe: timing can drift, targets can change, stored input can be malformed, and failed stop paths can leave input held.
+  * Users who need permitted repetitive input should not have to trust opaque background injection, browser-specific code, or hidden fallback behavior.
+* The Vision/Solution:
+  * First and foremost, provide a free, open-source, ad-free native Windows autoclicker with no artificial CPS ceiling or paid performance tier.
+  * When the user explicitly requests maximum throughput, let the machine, Windows input acceptance, and the target application establish the practical limit instead of inserting a product throttle; high CPU use or system instability at that extreme is an accepted consequence.
+  * Predictable timing, transparent targeting, versioned local data, macros, recording, and recoverable stop behavior strengthen that core autoclicker rather than replacing it as the product's reason to exist.
+  * Keep the physical-cursor and experimental cursor-independent strategies visibly distinct, and claim browser compatibility only after measurable manual evidence.
+
+## 2. Goals / Key Objectives
+
+* Remain free and open source, with no ads, paywall, telemetry gate, account requirement, or paid performance tier.
+* Provide an explicitly uncapped Free Run path with no deliberate wait or product-imposed CPS ceiling; accepted Win32 calls and available hardware are the practical throughput limit.
+* Make repeating click dispatch deterministic and allocation-free, including the maximum-throughput loop.
+* Offer free-run, macro, replay, multipoint, synchronous, long-click, and sliding-click modes through one compact native control window.
+* Store settings and macros in versioned, validated local formats while preserving unknown settings and the `NAAC1` format contract.
+* Release every input the engine owns on normal stop, panic stop, error, or window close; report and retain ownership when Windows rejects a release.
+* Make exact target selection discoverable through Auto-detect and drag selection.
+* Provide a cursor-independent, foreground-only point-click path only where the installed Windows version and foreground application accept documented synthetic pen input.
+* Ship version `0.1.0` as `naac.exe` with an embedded multi-frame icon, VERSIONINFO, and a behavior-preserving System-DPI manifest.
+* Preserve the established public Rust interface, settings keys, hotkeys, UI copy and geometry, target semantics, timing, and file formats while deepening private module locality.
+
+## 3. § Success Metrics
+
+* Formatting, all target tests, documentation tests, Clippy, rustdoc warnings-as-errors, and the optimized release build pass with no production dependencies.
+* The application contains no advertising, payment, account, telemetry, or licensing path that limits access or throughput.
+* Uncapped Free Run performs no deliberate timer wait between accepted click batches, counts only accepted clicks, and remains stoppable through the ordinary and emergency paths without weakening pessimistic release ownership.
+* Malformed, truncated, oversized, duplicate, corrupted, and future-version files fail without partial execution or destructive overwrite.
+* Every completed engine run either releases all engine-owned mouse, keyboard, and synthetic contacts or reports `release_failed` while retaining enough state for a later retry.
+* A configured `MouseMove` destination lands at its absolute virtual-desktop coordinate rather than being interpreted as a relative delta.
+* Auto-detect captures an external foreground root window and cursor point; drag selection commits only a fully validated target and does not click it.
+* Target loss pauses without redirecting or backlogging clicks, and exact runtime-window identity rejects a second window or recycled process.
+* A Windows release artifact contains group-icon, VERSIONINFO `0.1.0`, and a manifest declaring `asInvoker`, `uiAccess=false`, and System-DPI awareness.
+* The release window displays the embedded icon and preserves the current layout, text, tab order, focus states, and non-injecting startup behavior.
+* Independent pen remains labelled available but unverified until `GetCursorPos`, browser event delivery, cpstest.org cadence, DPI, and emergency-release checks pass for the release artifact. Chrome evidence is tracked separately.
+
+## 4. Scope
+
+* Core Focus (In Scope):
+  * A free, open-source, ad-free autoclicker whose maximum-throughput mode has no artificial CPS cap.
+  * Windows foreground desktop input through documented Win32 APIs, including dynamically resolved synthetic-pointer APIs available on Windows 10 version 1809 and later.
+  * A lightweight native control window, global toggle and panic shortcuts, exact runtime target selection, local settings, `NAAC1` macro persistence, recording, replay, and safe release.
+  * Portable validation, scheduling, state-transition, path-generation, and corruption tests; Windows artifact inspection; guarded manual desktop and browser acceptance.
+  * Standard-library-only build-time generation and compilation of Windows resources.
+* § Explicitly Out of Scope (Non-Goals):
+  * Concealing injected input, bypassing anti-cheat or access controls, kernel or HID emulation, background injection, remote control, or cross-platform UI.
+  * A second visible mouse cursor, DOM element selection, browser extensions, remote protocols, persistent element tracking across layout or navigation, or synthetic-input concealment.
+  * Silent fallback between independent pen and the physical cursor, speculative abstraction layers, production dependencies, an installer, or code signing in version `0.1.0`.
+
+## 5. § Dependencies
+
+* Rust stable, Cargo, and a Windows target toolchain.
+* A Windows resource compiler supplied through `RC` or `WINDRES`, the active Windows SDK, PATH, or a target-prefixed MinGW `windres` for Windows builds.
+* Documented `user32`, `kernel32`, `gdi32`, and common-dialog Win32 interfaces declared locally rather than through a Rust package dependency.
+* Manual Firefox, cpstest.org, multi-monitor, and DPI environments for acceptance that automation cannot prove safely.
+
+## 6. § Key Assumptions
+
+* The user owns or is authorized to automate the target desktop workflow.
+* Win32 foreground identity and point validation reduce misrouting but cannot make validation and injection one atomic OS operation.
+* Synthetic-pointer API availability proves only device creation; browser and site event acceptance remain environment-specific.
+* Platform-defined held-input tables and UI control collections stay bounded; linear parsing and deterministic `BTreeMap` serialization are intentional and not hot-path defects.
+* Runtime window handles and synthetic device handles are transient authority and must never be persisted.
+
+## 7. § Target Audience / Users / Consumers
+
+* The owner of a Windows PC automating a permitted foreground desktop workflow.
+* Users dissatisfied with capped, slow, closed-source, paywalled, or ad-supported autoclickers.
+* Maintainers and test code consuming the public `notanautoclicker` Rust modules and their existing paths.
+* Release tooling and Windows Explorer consuming `naac.exe` resources and version metadata.
+
+## 8. § Potential Approach / Technology / Design Notes
+
+* Rust 2021 is chosen to push the maximum-rate dispatch path toward the machine and documented Win32 limits without giving up memory safety, race prevention, or an auditable standard-library-first build; optimized releases use `panic = "abort"` and no runtime or build dependency crates.
+* Deep private modules concentrate Win32 adapters, UI lifecycle/view/controller work, engine mode loops, and macro persistence while preserving the public interface.
+* Portable state and validation remain outside the smallest possible `#[cfg(windows)]` adapter modules.
+* Build-time resources are generated from `CARGO_PKG_VERSION`, compiled for Windows only, linked into `naac.exe`, and inspected by integration tests as a PE resource tree.
+* Unsafe operations stay narrow, carry `SAFETY:` invariants, and are enforced by `unsafe_op_in_unsafe_fn` and Clippy's undocumented-unsafe-block lint.
+* Complexity choices favor deterministic flat data and bounded scans; no data structure is replaced merely to advertise average-case O(1).
+
+* * *
+
+`Model Authored by: Protoncracker (found on GitHub /Protoncracker/IntentBlueprint)`

@@ -1,0 +1,40 @@
+# Build and release outputs
+/target/
+/debug/
+/release/
+/build/
+/dist/
+/out/
+/bin/
+/naac.exe
+
+# Language and tool caches
+.cache/
+**/.cache/
+node_modules/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.gradle/
+.idea/
+.vscode/
+.vs/
+*.cache
+*.py[cod]
+.rustc_info.json
+CACHEDIR.TAG
+
+# Local environments, logs, and secrets
+/settings.cfg
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.swp
+*.swo
+venv/
+.venv/

@@ -1,0 +1,22 @@
+[package]
+name = "notanautoclicker"
+version = "0.1.0"
+edition = "2021"
+description = "Foreground-only Windows desktop automation"
+license = "GPL-3.0-or-later"
+
+[profile.release]
+panic = "abort"
+strip = true
+lto = true
+codegen-units = 1
+
+# Split into lib + bin so `tests/` can exercise the portable modules as a real consumer of
+# the public API. The binary is a thin wrapper that only opens the control window.
+[lib]
+name = "notanautoclicker"
+path = "src/lib.rs"
+
+[[bin]]
+name = "naac"
+path = "src/main.rs"
